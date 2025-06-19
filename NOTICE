@@ -1,0 +1,14 @@
+AWSM - AWS Manager
+Copyright 2024 Alessandro Gallo
+
+This product is licensed under the Apache License, Version 2.0.
+See the LICENSE file for the full license text.
+
+This product includes software developed by:
+- The Go Authors (https://golang.org/)
+- Cobra CLI library (https://github.com/spf13/cobra)
+- Viper configuration library (https://github.com/spf13/viper)
+- AWS SDK for Go (https://github.com/aws/aws-sdk-go-v2)
+
+AWSM™ is a trademark of Alessandro Gallo.
+AWSM is not affiliated with or endorsed by Amazon Web Services.
