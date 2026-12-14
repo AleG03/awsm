@@ -325,3 +325,27 @@ func assertMode(t *testing.T, path string, want os.FileMode) {
 		t.Errorf("%s mode = %o, want %o", path, got, want)
 	}
 }
+
+// TestHiddenKeysDoNotOutliveARewrite: awsm's '#'-prefixed keys come back from
+// go-ini as trailing comments. Kept, a cleared "# source_profile" would still
+// name the old profile as active.
+func TestHiddenKeysDoNotOutliveARewrite(t *testing.T) {
+	isolateHome(t)
+	resetBackupTracking()
+	path := filepath.Join(t.TempDir(), "credentials")
+	if err := os.WriteFile(path, []byte("[default]\naws_access_key_id = A\n# source_profile = old\n# expires = 2026-01-01T00:00:00Z\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.Section("default").DeleteKey("aws_access_key_id")
+	if err := Save(cfg, path); err != nil {
+		t.Fatal(err)
+	}
+	data, _ := os.ReadFile(path)
+	if strings.Contains(string(data), "#") {
+		t.Errorf("hidden keys survived the rewrite:\n%s", data)
+	}
+}
