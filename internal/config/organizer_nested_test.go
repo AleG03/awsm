@@ -66,7 +66,7 @@ func TestOrganizeConfigFileKeepsNestedSubSections(t *testing.T) {
 			t.Errorf("nested value %q lost or unindented:\n%s", want, out)
 		}
 	}
-	for _, line := range strings.Split(out, "\n") {
+	for line := range strings.SplitSeq(out, "\n") {
 		for _, orphan := range []string{"max_concurrent_requests", "addressing_style", "endpoint_url"} {
 			if strings.HasPrefix(line, orphan) {
 				t.Errorf("nested key %q flattened to top level:\n%s", orphan, out)

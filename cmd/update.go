@@ -148,7 +148,7 @@ func fetchExpectedChecksum(checksumsURL, assetName string) (string, error) {
 		return "", fmt.Errorf("failed to read checksums.txt: %w", err)
 	}
 
-	for _, line := range strings.Split(string(body), "\n") {
+	for line := range strings.SplitSeq(string(body), "\n") {
 		fields := strings.Fields(line)
 		if len(fields) == 2 && fields[1] == assetName {
 			return fields[0], nil

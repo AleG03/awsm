@@ -128,7 +128,7 @@ region = eu-central-1
 	assertNoDuplicateSections(t, final)
 
 	// Nested children must never be promoted to profile level.
-	for _, line := range strings.Split(final, "\n") {
+	for line := range strings.SplitSeq(final, "\n") {
 		if strings.HasPrefix(line, "max_concurrent_requests") || strings.HasPrefix(line, "endpoint_url") {
 			t.Errorf("nested key flattened to top level:\n%s", final)
 		}

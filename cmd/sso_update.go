@@ -242,7 +242,7 @@ func findLatestSsoToken(cacheDir string) (string, error) {
 		}
 
 		// Try different token formats
-		var tokenData map[string]interface{}
+		var tokenData map[string]any
 		if err := json.Unmarshal(data, &tokenData); err != nil {
 			continue
 		}

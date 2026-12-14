@@ -165,10 +165,7 @@ func runConsole(cmd *cobra.Command, deps consoleDependencies) error {
 		// For temporary credentials, set duration to remaining time (capped at 12 hours)
 		remaining := int(time.Until(tempCreds.Expires).Seconds())
 		if remaining > 0 {
-			duration := remaining
-			if duration > 43200 {
-				duration = 43200
-			}
+			duration := min(remaining, 43200)
 			// Use a small buffer to avoid 400 errors from clock skew
 			if duration > 60 {
 				duration -= 60

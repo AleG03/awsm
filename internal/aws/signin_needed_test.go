@@ -149,7 +149,7 @@ func TestEveryWayAnSsoSessionGoesBadOffersALogin(t *testing.T) {
 		// expired -- this one was a dead end until it was listed.
 		"the token is rejected by the service": fmt.Errorf(
 			"failed to refresh cached credentials, operation error SSO: GetRoleCredentials, %w",
-			&ssotypes.UnauthorizedException{Message: strPtr("Session token not found or invalid")}),
+			&ssotypes.UnauthorizedException{Message: new("Session token not found or invalid")}),
 
 		"the token has run out": fmt.Errorf("operation error SSO OIDC: CreateToken, %w",
 			&oidctypes.ExpiredTokenException{}),

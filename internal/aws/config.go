@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"awsm/internal/awsini"
@@ -89,10 +90,8 @@ func ProfileExists(profileName string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	for _, p := range profiles {
-		if p == profileName {
-			return true, nil
-		}
+	if slices.Contains(profiles, profileName) {
+		return true, nil
 	}
 	return false, nil
 }
@@ -395,8 +394,8 @@ func ListSSOSessions() ([]SSOSessionInfo, error) {
 	var sessions []SSOSessionInfo
 	for _, section := range cfg.Sections() {
 		name := section.Name()
-		if strings.HasPrefix(name, "sso-session ") {
-			sessionName := strings.TrimPrefix(name, "sso-session ")
+		if after, ok := strings.CutPrefix(name, "sso-session "); ok {
+			sessionName := after
 			session := SSOSessionInfo{
 				Name:     sessionName,
 				StartURL: section.Key("sso_start_url").String(),

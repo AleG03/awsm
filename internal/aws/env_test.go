@@ -118,11 +118,11 @@ func TestIsAWSEnvKey(t *testing.T) {
 func envToMap(env []string) map[string]string {
 	out := make(map[string]string, len(env))
 	for _, kv := range env {
-		idx := strings.IndexByte(kv, '=')
-		if idx < 0 {
+		before, after, ok := strings.Cut(kv, "=")
+		if !ok {
 			continue
 		}
-		out[kv[:idx]] = kv[idx+1:]
+		out[before] = after
 	}
 	return out
 }
