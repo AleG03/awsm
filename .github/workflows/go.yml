@@ -48,7 +48,9 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          # Latest stable, not go.mod's minimum: the shipped binary embeds the
+          # standard library (crypto/tls, net/http) and should carry its patches.
+          go-version: stable
 
       - name: Run GoReleaser
         uses: goreleaser/goreleaser-action@v5
