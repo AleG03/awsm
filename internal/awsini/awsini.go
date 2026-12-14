@@ -16,6 +16,13 @@
 //     ";" are ordinary characters inside a value. go-ini treats them as inline
 //     comment delimiters by default and truncates the value on write.
 //
+// One more difference is awsm's own: comment lines after a section's last key
+// are dropped on load. awsm hides keys from the AWS CLI by naming them with a
+// leading '#' ("# source_profile", "# expires"); go-ini writes them as keys but
+// reads them back as comments. Up to v1.67 go-ini dropped those trailing
+// comments, so rewriting a section replaced the hidden keys; v1.68 keeps them
+// in Section.TrailingComment, and stale ones would survive every rewrite.
+//
 // Every read of an AWS INI file must therefore go through Load or LoadOrEmpty,
 // and every write through Save or WriteFile, which additionally back the file
 // up and replace it atomically.
@@ -62,6 +69,9 @@ func Load(path string) (*ini.File, error) {
 			return nil, err
 		}
 		return nil, fmt.Errorf("failed to load %s: %w", path, err)
+	}
+	for _, s := range cfg.Sections() {
+		s.TrailingComment = ""
 	}
 	return cfg, nil
 }
