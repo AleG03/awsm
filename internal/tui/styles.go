@@ -1,6 +1,8 @@
 package tui
 
 import (
+	"strings"
+
 	"github.com/charmbracelet/lipgloss"
 )
 
@@ -101,9 +103,5 @@ var (
 
 // Divider returns a styled horizontal rule
 func Divider(width int) string {
-	line := ""
-	for i := 0; i < width; i++ {
-		line += "─"
-	}
-	return DividerStyle.Render(line)
+	return DividerStyle.Render(strings.Repeat("─", width))
 }

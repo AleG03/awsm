@@ -3,6 +3,7 @@ package aws
 import (
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 	"time"
 )
@@ -32,8 +33,8 @@ func BuildEnvForProfile(creds *TempCredentials, region, profile string) []string
 	out := make([]string, 0, len(os.Environ())+8)
 	for _, kv := range os.Environ() {
 		k := kv
-		if idx := strings.IndexByte(kv, '='); idx >= 0 {
-			k = kv[:idx]
+		if before, _, ok := strings.Cut(kv, "="); ok {
+			k = before
 		}
 		if isAWSEnvKey(k) {
 			continue
@@ -63,10 +64,5 @@ func BuildEnvForProfile(creds *TempCredentials, region, profile string) []string
 }
 
 func isAWSEnvKey(k string) bool {
-	for _, key := range awsEnvKeys {
-		if k == key {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(awsEnvKeys, k)
 }

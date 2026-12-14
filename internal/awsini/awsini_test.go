@@ -55,7 +55,7 @@ func TestSavePreservesNestedSubSections(t *testing.T) {
 			t.Errorf("saved config lost %q:\n%s", want, saved)
 		}
 	}
-	for _, line := range strings.Split(saved, "\n") {
+	for line := range strings.SplitSeq(saved, "\n") {
 		if strings.HasPrefix(line, "max_concurrent_requests") || strings.HasPrefix(line, "addressing_style") {
 			t.Errorf("nested key flattened to top level:\n%s", saved)
 		}
@@ -207,7 +207,7 @@ func TestBackupPrunesToBackupsKept(t *testing.T) {
 	}
 	// Backups are named with a one second resolution timestamp, so seed the
 	// directory directly instead of sleeping.
-	for i := 0; i < BackupsKept+5; i++ {
+	for i := range BackupsKept + 5 {
 		name := filepath.Join(backupDir, "config.2020010"+string(rune('0'+i%10))+"T00000"+string(rune('0'+i%10))+"Z.bak")
 		if err := os.WriteFile(name, []byte("old"), 0600); err != nil {
 			t.Fatal(err)

@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 
@@ -66,15 +67,11 @@ func profileFingerprint(profile string) (string, error) {
 		merged := map[string]string{}
 		if section, err := getProfileSection(cfg, name); err == nil {
 			sections["config:"+name] = section.KeysHash()
-			for k, v := range section.KeysHash() {
-				merged[k] = v
-			}
+			maps.Copy(merged, section.KeysHash())
 		}
 		if section, err := creds.GetSection(name); err == nil {
 			sections["credentials:"+name] = section.KeysHash()
-			for k, v := range section.KeysHash() {
-				merged[k] = v
-			}
+			maps.Copy(merged, section.KeysHash())
 		}
 		if source := merged["source_profile"]; source != "" {
 			collect(source)

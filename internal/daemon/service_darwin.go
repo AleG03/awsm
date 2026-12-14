@@ -118,11 +118,11 @@ func Status() (ServiceStatus, error) {
 // actually registered rather than the current default.
 func intervalFromPlist(plist string) time.Duration {
 	const key = "<key>StartInterval</key>"
-	i := strings.Index(plist, key)
-	if i < 0 {
+	_, after, ok := strings.Cut(plist, key)
+	if !ok {
 		return 0
 	}
-	rest := plist[i+len(key):]
+	rest := after
 	start := strings.Index(rest, "<integer>")
 	end := strings.Index(rest, "</integer>")
 	if start < 0 || end < 0 || end < start {

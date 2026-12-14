@@ -76,7 +76,7 @@ func refreshSSOToken(profileName string, newClient func(string) oidcClient) erro
 	out, err := client.CreateToken(context.TODO(), &ssooidc.CreateTokenInput{
 		ClientId:     &clientID,
 		ClientSecret: &clientSecret,
-		GrantType:    strPtr("refresh_token"),
+		GrantType:    new("refresh_token"),
 		RefreshToken: &refreshToken,
 	})
 	if err != nil {
@@ -216,5 +216,3 @@ func readSSOTokenCacheEntry(path string) (ssoTokenCacheEntry, bool) {
 	}
 	return entry, true
 }
-
-func strPtr(s string) *string { return &s }

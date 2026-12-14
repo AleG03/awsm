@@ -17,7 +17,7 @@ func TestLockSerializesProcesses(t *testing.T) {
 		t.Fatal(err)
 	}
 	var children []*exec.Cmd
-	for i := 0; i < 4; i++ {
+	for range 4 {
 		child := exec.Command(os.Args[0], "-test.run=^TestLockProcessHelper$")
 		child.Env = append(os.Environ(), "AWSM_TEST_LOCK_PATH="+path)
 		if err := child.Start(); err != nil {
@@ -48,7 +48,7 @@ func TestLockProcessHelper(t *testing.T) {
 	if path == "" {
 		return
 	}
-	for i := 0; i < 20; i++ {
+	for range 20 {
 		err := With(path, func() error {
 			raw, err := os.ReadFile(path)
 			if err != nil {

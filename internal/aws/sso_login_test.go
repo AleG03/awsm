@@ -54,12 +54,13 @@ func (f *fakeOIDC) CreateToken(_ context.Context, in *ssooidc.CreateTokenInput, 
 	return reply.out, reply.err
 }
 
-func str(s string) *string { return &s }
+//go:fix inline
+func str(s string) *string { return new(s) }
 
 func granted() *ssooidc.CreateTokenOutput {
 	return &ssooidc.CreateTokenOutput{
-		AccessToken:  str("access-token"),
-		RefreshToken: str("refresh-token"),
+		AccessToken:  new("access-token"),
+		RefreshToken: new("refresh-token"),
 		ExpiresIn:    3600,
 	}
 }
@@ -75,16 +76,16 @@ func newLogin(t *testing.T, client oidcClient, replies ...tokenReply) (*ssoLogin
 		fake.tokenReplies = replies
 		if fake.registerOut == nil {
 			fake.registerOut = &ssooidc.RegisterClientOutput{
-				ClientId:              str("client-id"),
-				ClientSecret:          str("client-secret"),
+				ClientId:              new("client-id"),
+				ClientSecret:          new("client-secret"),
 				ClientSecretExpiresAt: now.Add(90 * 24 * time.Hour).Unix(),
 			}
 		}
 		if fake.authOut == nil {
 			fake.authOut = &ssooidc.StartDeviceAuthorizationOutput{
-				DeviceCode:              str("device-code"),
-				UserCode:                str("ABCD-EFGH"),
-				VerificationUriComplete: str("https://example.awsapps.com/start/#/device?user_code=ABCD-EFGH"),
+				DeviceCode:              new("device-code"),
+				UserCode:                new("ABCD-EFGH"),
+				VerificationUriComplete: new("https://example.awsapps.com/start/#/device?user_code=ABCD-EFGH"),
 				ExpiresIn:               600,
 				Interval:                5,
 			}
@@ -360,7 +361,7 @@ func TestLoginDropsARefreshTokenFromAnOldRegistration(t *testing.T) {
 	fake := &fakeOIDC{}
 	// A grant with no refresh token of its own: the case that exposes a stale
 	// one instead of overwriting it.
-	withoutRefresh := &ssooidc.CreateTokenOutput{AccessToken: str("access-token"), ExpiresIn: 3600}
+	withoutRefresh := &ssooidc.CreateTokenOutput{AccessToken: new("access-token"), ExpiresIn: 3600}
 	login, _ := newLogin(t, fake, tokenReply{out: withoutRefresh})
 
 	lapsed := map[string]any{
