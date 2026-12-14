@@ -8,7 +8,7 @@ A powerful CLI tool to simplify working with AWS profiles, credentials, and sess
 - **SSO Support**: Complete AWS SSO (IAM Identity Center) integration with automatic profile generation. Signing in is done by awsm itself over the OIDC device flow, so the AWS CLI is not needed for it
 - **MFA Support**: Streamlined MFA token handling for IAM profiles
 - **Identity Inspection**: `awsm whoami` shows account, ARN, region and credentials TTL at a glance
-- **Run Commands Scoped to a Profile**: `awsm run` injects AWS credentials into a child process without polluting your shell
+- **Run Commands Across Profiles**: `awsm run` injects AWS credentials into a command or script, on one profile or looping over an SSO session, a role or a list of profiles, in one or more regions
 - **Shell Prompt Integration**: `awsm prompt` produces a fast, offline status string for use, including a warning when the renewal daemon needs you
 - **Diagnostics**: `awsm doctor` audits your local setup (config files, permissions, external tools, browsers)
 - **Smart Conflict Resolution**: Intelligent handling of profile name conflicts during creation
@@ -126,21 +126,52 @@ access-token cache to compute the remaining lifetime.
 
 ### Run Commands With Profile Credentials
 
-`awsm run` resolves credentials for the chosen profile (auto-prompting MFA and
-signing in to SSO if needed) and executes the given command with
-`AWS_*` environment variables injected. The parent shell is **not** modified.
+`awsm run` resolves credentials (auto-prompting MFA and signing in to SSO if
+needed) and executes the given command or script with `AWS_*` environment
+variables injected. The parent shell is **not** modified.
 
 ```bash
-# Use the active profile
+# Use the active profile, or pin one
 awsm run -- aws s3 ls
-
-# Pin a specific profile / region for the child process
 awsm run --profile prod -- terraform plan
-awsm run --profile dev --region eu-west-1 -- env | grep AWS_
+
+# Every profile of an SSO session, optionally only one role
+awsm run --sso-session acme --role ReadOnly -- aws sts get-caller-identity
+
+# An explicit list of profiles, across several regions, running a script
+awsm run --profiles dev,prod -r eu-west-1,us-east-1 -- ./audit.sh
+
+# Many accounts at once, 8 at a time
+awsm run --sso-session acme --role ReadOnly -y -P 8 -- aws s3 ls
+
+# Pipes and shell syntax: wrap in sh -c
+awsm run --sso-session acme -y -- sh -c 'aws ec2 describe-vpcs | jq .'
 ```
 
+| Flag | |
+|---|---|
+| `-p, --profile` | one profile (default: the active one) |
+| `--profiles` | comma-separated list of profiles |
+| `--sso-session` | every profile of that SSO session |
+| `--role` | keep only profiles with this SSO role name (case-insensitive) |
+| `-r, --region` | one or more regions; the command runs once per profile per region. Default: each profile's own region |
+| `-y, --yes` | skip the confirmation shown when there is more than one run |
+| `-P, --parallel N` | run up to N at once (default 1, sequential) |
+
+`--profile`, `--profiles` and `--sso-session` are mutually exclusive. With more
+than one run, each is introduced by a `▶ profile · region` header on stderr, a
+failure does not stop the others, and the exit code is non-zero if any run
+failed; Ctrl-C stops the whole loop.
+
+With `--parallel N`, credentials for every profile are resolved first, one at a
+time (so SSO logins and MFA prompts never overlap), then up to N runs go at
+once. Each run's output is printed as a single block when it ends, so outputs
+never interleave, and commands get no stdin: keep interactive scripts
+sequential. With a single run the
+child's exit code is propagated as is.
+
 Anything before `--` is parsed as `awsm` flags; everything after is the command
-to execute. The child process's exit code is propagated.
+to execute.
 
 ### Shell Prompt Integration
 
