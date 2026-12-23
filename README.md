@@ -679,8 +679,16 @@ awsm profile list --<TAB>
 
 ### Software Update
 
+Update awsm the way you installed it:
+
 ```bash
-# Update to latest version
+# Homebrew
+brew upgrade awsm
+
+# AUR, with your helper of choice
+yay -S awsm-bin
+
+# Binary from the Releases page
 sudo awsm update
 ```
 

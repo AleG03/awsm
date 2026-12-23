@@ -213,6 +213,37 @@ func TestExtractBinaryRefusesAnImplausibleSize(t *testing.T) {
 	}
 }
 
+func TestCheckNotPackagedRefusesHomebrew(t *testing.T) {
+	prefix := t.TempDir()
+	keg := filepath.Join(prefix, "Cellar", "awsm", "1.8.2", "bin")
+	if err := os.MkdirAll(keg, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(keg, "awsm"), []byte("binary"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	// Homebrew runs awsm through a symlink outside the Cellar, and on macOS
+	// that symlink is the path os.Executable reports.
+	link := filepath.Join(prefix, "awsm")
+	if err := os.Symlink(filepath.Join(keg, "awsm"), link); err != nil {
+		t.Skipf("cannot create a symlink here: %v", err)
+	}
+
+	if err := checkNotPackaged(link); err == nil || !strings.Contains(err.Error(), "brew upgrade awsm") {
+		t.Errorf("checkNotPackaged() = %v, want a pointer to brew upgrade", err)
+	}
+}
+
+func TestCheckNotPackagedAllowsAManualInstall(t *testing.T) {
+	exe := filepath.Join(t.TempDir(), "awsm")
+	if err := os.WriteFile(exe, []byte("binary"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := checkNotPackaged(exe); err != nil {
+		t.Errorf("checkNotPackaged() = %v, want a manual install to be updatable", err)
+	}
+}
+
 func TestReplaceBinary(t *testing.T) {
 	dir := t.TempDir()
 	current := filepath.Join(dir, "awsm")

@@ -16,6 +16,7 @@ import (
 	"runtime"
 	"strings"
 
+	"awsm/internal/tool"
 	"awsm/internal/tui"
 
 	"github.com/spf13/cobra"
@@ -33,7 +34,10 @@ type GitHubRelease struct {
 var updateCmd = &cobra.Command{
 	Use:   "update",
 	Short: "Update AWSM to the latest version",
-	Long:  `Downloads and installs the latest version of AWSM from GitHub releases.`,
+	Long: `Downloads and installs the latest version of AWSM from GitHub releases.
+
+An awsm installed by Homebrew or pacman is left alone: update it with the
+package manager instead.`,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		tui.PrintInfo("Checking for updates...")
 
@@ -62,6 +66,14 @@ var updateCmd = &cobra.Command{
 
 		tui.PrintInfo(fmt.Sprintf("Latest version: %s", release.TagName))
 		tui.PrintInfo(fmt.Sprintf("Current version: %s", version))
+
+		exe, err := os.Executable()
+		if err != nil {
+			return fmt.Errorf("failed to get current executable path: %w", err)
+		}
+		if err := checkNotPackaged(exe); err != nil {
+			return err
+		}
 
 		// Find the appropriate asset for current OS/arch
 		assetName := fmt.Sprintf("awsm_%s_%s_%s",
@@ -134,6 +146,29 @@ var updateCmd = &cobra.Command{
 		tui.PrintMuted("Please restart the command to use the new version.")
 		return nil
 	},
+}
+
+// checkNotPackaged refuses an awsm that a package manager installed.
+//
+// Replacing that file behind its back leaves the package manager believing the
+// old version is there, and breaks its next upgrade.
+func checkNotPackaged(exe string) error {
+	if resolved, err := filepath.EvalSymlinks(exe); err == nil {
+		exe = resolved
+	}
+
+	if strings.Contains(filepath.ToSlash(exe), "/Cellar/") {
+		return errors.New("this awsm was installed by Homebrew, update it with: brew upgrade awsm")
+	}
+
+	// The database is checked first because pacman is also the name of a game.
+	if _, err := os.Stat("/var/lib/pacman/local"); err == nil {
+		if owner, err := tool.Command("pacman", "-Qqo", exe).Output(); err == nil {
+			return fmt.Errorf("this awsm was installed by the %s package, update it with your AUR helper or pacman",
+				strings.TrimSpace(string(owner)))
+		}
+	}
+	return nil
 }
 
 func fetchExpectedChecksum(checksumsURL, assetName string) (string, error) {
