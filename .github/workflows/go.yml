@@ -8,10 +8,7 @@ on:
 
 jobs:
   test:
-    strategy:
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
@@ -23,13 +20,27 @@ jobs:
       - run: go vet ./...
       - run: go build ./...
       - name: Cross-compile Windows
-        if: runner.os == 'Linux'
         env:
           CGO_ENABLED: '0'
           GOOS: windows
         run: |
           GOARCH=amd64 go build ./...
           GOARCH=arm64 go build ./...
+
+  # Not in goreleaser's needs: macOS runners can stay queued until GitHub
+  # cancels the job, and that must not hold back a release.
+  test-macos:
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go test -race -cover ./...
+      - run: go vet ./...
+      - run: go build ./...
 
   goreleaser:
     needs: test
