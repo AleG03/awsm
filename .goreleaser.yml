@@ -1,3 +1,5 @@
+version: 2
+
 project_name: awsm
 
 before:
@@ -27,7 +29,7 @@ builds:
 archives:
   - format_overrides:
       - goos: windows
-        format: zip
+        formats: [zip]
     name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
     files:
       - README.md
@@ -54,6 +56,8 @@ release:
   # The body of the tag, or of the tagged commit, opens the release notes.
   header: "{{ .TagBody }}"
 
+# Deprecated in favour of homebrew_casks, but supported for all of GoReleaser v2.
+# A cask would be quarantined by macOS, which blocks binaries that are not signed.
 brews:
   - name: awsm
     repository:

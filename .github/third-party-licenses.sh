@@ -5,7 +5,9 @@ set -eu
 
 echo "awsm includes the following third-party software."
 printf '\n==== Go standard library ====\n\n'
-cat "$(go env GOROOT)/LICENSE"
+goroot=$(go env GOROOT)
+# Homebrew keeps the license one level above GOROOT.
+cat "$goroot/LICENSE" 2>/dev/null || cat "$goroot/../LICENSE"
 
 # module|module dir|package dir, one line per package: a package can carry a
 # license of its own, such as the singleflight copy inside the AWS SDK.
