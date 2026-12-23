@@ -6,6 +6,7 @@ before:
     - sh -c "go run . completion bash > completions/awsm.bash"
     - sh -c "go run . completion zsh > completions/_awsm"
     - sh -c "go run . completion fish > completions/awsm.fish"
+    - sh -c "sh .github/third-party-licenses.sh > THIRD_PARTY_LICENSES.txt"
 
 builds:
   - env:
@@ -31,6 +32,8 @@ archives:
     files:
       - README.md
       - LICENSE
+      - NOTICE
+      - THIRD_PARTY_LICENSES.txt
       - completions/*
 
 checksum:
@@ -48,6 +51,8 @@ changelog:
 release:
   draft: false
   prerelease: auto
+  # The body of the tag, or of the tagged commit, opens the release notes.
+  header: "{{ .TagBody }}"
 
 brews:
   - name: awsm

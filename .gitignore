@@ -35,6 +35,7 @@ Thumbs.db
 # Build output
 awsm
 dist/
+THIRD_PARTY_LICENSES.txt
 scripts/
 
 # Local config files
