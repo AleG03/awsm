@@ -149,20 +149,12 @@ func computeTTL(profile string, pType aws.ProfileType) (string, lipgloss.Color) 
 	}
 }
 
-// blockedMarker reports what the refresh daemon is stuck on, if anything.
+// formatBlockedMarker renders what the refresh daemon is stuck on, if anything.
 //
 // The daemon's notification is a moment; this is the reminder that stays, and
 // it appears where the credentials are about to be used rather than in the
 // middle of the screen. Empty when nothing is wrong, so a healthy prompt is
 // unchanged.
-func blockedMarker(profile string, noColor bool) string {
-	if profile == "" {
-		return ""
-	}
-	reason, _ := daemon.BlockedFor(profile)
-	return formatBlockedMarker(reason, noColor)
-}
-
 func formatBlockedMarker(reason daemon.BlockedReason, noColor bool) string {
 	if reason == "" {
 		return ""

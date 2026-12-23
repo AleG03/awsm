@@ -54,9 +54,6 @@ func (f *fakeOIDC) CreateToken(_ context.Context, in *ssooidc.CreateTokenInput, 
 	return reply.out, reply.err
 }
 
-//go:fix inline
-func str(s string) *string { return new(s) }
-
 func granted() *ssooidc.CreateTokenOutput {
 	return &ssooidc.CreateTokenOutput{
 		AccessToken:  new("access-token"),

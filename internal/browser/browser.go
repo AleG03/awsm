@@ -57,7 +57,7 @@ func openURLInChromeProfile(targetURL, chromeProfileAlias string) error {
 	case "linux":
 		cmd = tool.Command("google-chrome", profileArg, targetURL)
 	default:
-		return fmt.Errorf("Chrome profiles are not supported on %s", runtime.GOOS)
+		return fmt.Errorf("cannot open Chrome profiles on %s: unsupported platform", runtime.GOOS)
 	}
 
 	return launchBrowserCommand(cmd, false, "Chrome profile")
@@ -85,7 +85,7 @@ func firefoxContainerCommand(platform, containerURL string) (*exec.Cmd, error) {
 	case "linux":
 		return tool.Command("firefox", "--new-tab", containerURL), nil
 	default:
-		return nil, fmt.Errorf("Firefox containers are not supported on %s", platform)
+		return nil, fmt.Errorf("cannot open Firefox containers on %s: unsupported platform", platform)
 	}
 }
 
@@ -138,6 +138,6 @@ func zenContainerCommand(platform, containerURL string) (*exec.Cmd, error) {
 			"--new-tab",
 			containerURL), nil
 	default:
-		return nil, fmt.Errorf("Zen containers are not supported on %s", platform)
+		return nil, fmt.Errorf("cannot open Zen containers on %s: unsupported platform", platform)
 	}
 }

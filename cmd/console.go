@@ -207,10 +207,10 @@ func runConsole(cmd *cobra.Command, deps consoleDependencies) error {
 			return fmt.Errorf("AWS federation service rejected the credentials (status 400)\n\nThis usually means your credentials are expired or invalid.\nPlease try:\n  awsm sso login <session-name>\n\nIf the problem persists, check your profile configuration with:\n  awsm profile list --detailed")
 		case 403:
 			// Forbidden - usually means insufficient permissions
-			return fmt.Errorf("AWS federation service denied access (status 403)\n\nThis usually means your credentials don't have permission to access the console.\nPlease check your IAM permissions or try a different profile.")
+			return fmt.Errorf("AWS federation service denied access (status 403)\n\nThis usually means your credentials don't have permission to access the console.\nPlease check your IAM permissions or try a different profile")
 		case 500, 502, 503, 504:
 			// Server errors - AWS service issues
-			return fmt.Errorf("AWS federation service is experiencing issues (status %d)\n\nPlease try again in a few minutes. If the problem persists, check AWS service status.", resp.StatusCode)
+			return fmt.Errorf("AWS federation service is experiencing issues (status %d)\n\nPlease try again in a few minutes. If the problem persists, check AWS service status", resp.StatusCode)
 		default:
 			// Other errors - show the full response for debugging
 			if len(body) > 1000 {

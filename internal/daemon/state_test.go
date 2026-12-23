@@ -13,13 +13,14 @@ func TestNotificationKeyChangesWithTheExpiry(t *testing.T) {
 	// to be reported.
 	expiry := time.Date(2026, 9, 16, 13, 0, 0, 0, time.UTC)
 
-	if NotificationKey("work", expiry) != NotificationKey("work", expiry) {
+	key := NotificationKey("work", expiry)
+	if again := NotificationKey("work", expiry); again != key {
 		t.Error("the same situation must produce the same key")
 	}
-	if NotificationKey("work", expiry) == NotificationKey("work", expiry.Add(time.Hour)) {
+	if key == NotificationKey("work", expiry.Add(time.Hour)) {
 		t.Error("a new expiry is a new situation and must be allowed to notify again")
 	}
-	if NotificationKey("work", expiry) == NotificationKey("other", expiry) {
+	if key == NotificationKey("other", expiry) {
 		t.Error("different profiles must not share a key")
 	}
 }
